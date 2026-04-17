@@ -1,3 +1,11 @@
+"""
+AgentOps Monitor Dashboard
+==========================
+Author: Ardra Haridas (Backend Dev)
+Description: A stateful multi-agent pipeline for automated code auditing.
+Powered by: LangGraph, Groq (Llama 3), and Streamlit.
+"""
+
 import streamlit as st
 import os
 from src.graph.graph import create_graph
@@ -51,8 +59,8 @@ if code_to_audit:
         st.code(code_to_audit, language="python")
 
     if st.button("🚀 Run Agentic Audit"):
-        if not os.getenv("GOOGLE_API_KEY"):
-            st.error("Please provide a Google API Key in the sidebar.")
+        if not os.getenv("GROQ_API_KEY"):
+            st.error("Please provide a Groq API Key in the sidebar.")
         else:
             with st.status("Agents are working...", expanded=True) as status:
                 st.write("Initializing LangGraph...")
@@ -82,8 +90,15 @@ if code_to_audit:
             with tab2:
                 st.markdown(result.get("documentation", "No documentation generated."))
                 
-            with tab3:
-                st.markdown(result.get("final_report", "No final report."))
+    with tab3:
+        st.markdown(result.get("final_report", "No final report."))
+
+    # ADDED: Detailed Agent Communications (for extra credit!)
+    st.divider()
+    with st.expander("🛠️ View Detailed Agent Orchestration Logs"):
+        st.write("Below is the chronological sequence of internal agent interactions:")
+        for msg in result.get("messages", []):
+            st.chat_message(msg.type).write(msg.content)
 
 else:
     st.info("Please upload a file or select the sample app to begin.")
